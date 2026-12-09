@@ -52,7 +52,7 @@ python run_all.py
 ## 4. 页面打开方式
 
 - **主入口（单文件离线）**：双击 `03_应用/index.html`（单文件，不依赖网络、CDN 或字体文件，本包交付与演示以离线入口为准）。
-- **在线展示说明**：遵循数据合规要求，不公开发布原始数据与实名；如需在线展示，仅部署脱敏静态副本（视课程许可另附链接）。
+- **在线页面（GitHub Pages）**：<https://dionysianspirit.github.io/financial-risk-scorecard/>；源码仓库 <https://github.com/Dionysianspirit/financial-risk-scorecard>。这是脱敏公开版：按数据合规要求不含原始数据、逐家明细表与实名，页面功能与离线版相同，打开即用、无需登录。
 - 页面功能：查询公司（编号或名称）、风险分与等级、Top3 驱动、三年趋势、全部公司排名、记分卡计算器（现场口算核对）、方法说明。
 - 网址参数：`index.html?id=E066&year=2025` 直接打开某家公司；`?calc=example` 填入示例并计算。
 - 页面只含比率、分数、等级和驱动分解，不含原始报表金额。
