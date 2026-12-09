@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- 《人工智能工具应用实践》期末大作业 · 题目E · 作者：作者信息见提交材料 -->
+<!-- 页面模板：build_app.py 会把样式、脚本和数据全部内联，生成单文件 index.html。请改模板和 src/ 下的文件，不要直接改 index.html。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>财务风险预警记分卡</title>
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1 id="app-title">财务风险预警记分卡</h1>
+    <p class="sub" id="app-course"></p>
+    <div class="chips" id="app-chips"></div>
+    <div class="disclaimer" id="app-disclaimer" role="note"></div>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#search">查询</a>
+      <a href="#trend">三年趋势</a>
+      <a href="#rank">公司排名</a>
+      <a href="#calc">记分卡计算器</a>
+      <a href="#method">方法说明</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 2. 查询 -->
+  <section class="card" id="search" aria-labelledby="h-search">
+    <h2 id="h-search">查询公司</h2>
+    <div class="search-row">
+      <div class="search-box">
+        <label for="q">公司编号或名称（支持模糊匹配）</label>
+        <input type="text" id="q" autocomplete="off" placeholder="例如 E066 或 宏食品"
+               role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+        <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+      </div>
+      <div class="year-box">
+        <span class="lab">年份</span>
+        <div class="seg" id="years" role="group" aria-label="选择年份"></div>
+      </div>
+    </div>
+    <div class="empty-box" id="empty">
+      <p>输入编号或名称查看某家公司的风险分，也可以直接点下面的公司，或到「公司排名」里点击一行。</p>
+      <div class="quick" id="quick"></div>
+    </div>
+  </section>
+
+  <!-- 3、4、5：选中公司后显示 -->
+  <div id="result" hidden>
+    <section class="card" id="res-card" aria-live="polite"></section>
+    <section class="card" id="drivers-card"></section>
+    <section class="card" id="trend">
+      <h2>三年趋势</h2>
+      <div id="trend-chart"></div>
+      <div class="legend" id="trend-legend"></div>
+      <div class="table-scroll" id="trend-table"></div>
+    </section>
+  </div>
+
+  <!-- 6. 排名表 -->
+  <section class="card" id="rank" aria-labelledby="h-rank">
+    <h2 id="h-rank">全部公司排名（<span id="rank-year"></span> 年）</h2>
+    <div class="filters">
+      <div class="f"><label for="f-industry">行业</label><select id="f-industry"></select></div>
+      <div class="f"><label for="f-level">风险等级</label><select id="f-level"></select></div>
+      <label class="chk"><input type="checkbox" id="f-scope"> 只看适用范围内</label>
+      <span class="cnt" id="rank-count"></span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">排名</th><th>编号</th><th>名称</th><th>行业</th>
+            <th class="num">风险分</th><th>等级</th><th>适用范围</th><th>Top1 驱动</th>
+          </tr>
+        </thead>
+        <tbody id="rank-body"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:8px">点击任意一行，打开该公司的详细结果。</p>
+  </section>
+
+  <!-- 7. 计算器 -->
+  <section class="card" id="calc" aria-labelledby="h-calc">
+    <h2 id="h-calc">记分卡计算器</h2>
+    <p class="muted">用于现场口算核对和新公司试算。金额一律填「元」（不是万元或亿元），留空的项目会用训练期中位数填补并在结果里标注。</p>
+    <form id="calc-form" autocomplete="off" novalidate></form>
+    <div class="calc-actions">
+      <button type="button" class="btn" id="btn-calc">计算</button>
+      <button type="button" class="btn ghost" id="btn-example">填入示例</button>
+      <button type="button" class="btn ghost" id="btn-clear">清空</button>
+      <span class="muted note-ex" id="example-note" hidden>示例数字为虚构，仅用于演示。</span>
+    </div>
+    <div class="calc-out" id="calc-out" aria-live="polite"></div>
+  </section>
+
+  <!-- 8. 方法说明 -->
+  <section class="card" id="method">
+    <details>
+      <summary>方法说明（点击展开）：分数公式、等级映射、模型指标、适用范围、局限</summary>
+      <div class="method-body" id="method-body"></div>
+    </details>
+  </section>
+
+</main>
+
+<footer id="app-footer"></footer>
+
+<script id="app-data" type="application/json">{{DATA}}</script>
+<script>
+/*{{SCORING_JS}}*/
+</script>
+<script>
+/*{{APP_JS}}*/
+</script>
+</body>
+</html>

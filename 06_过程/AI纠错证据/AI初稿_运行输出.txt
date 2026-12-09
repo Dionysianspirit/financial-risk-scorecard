@@ -1,0 +1,139 @@
+
+======================================================================
+1. 数据概况
+======================================================================
+财务面板 (240, 21), 公司信息 (80, 6), 合并后 (240, 26)
+公司数 80, 年份 [2023, 2024, 2025]
+各年份 risk_label 分布:
+      样本数  风险数   风险占比
+year                 
+2023   80   21  0.262
+2024   80   21  0.262
+2025   80   21  0.262
+整体风险占比 0.263
+
+======================================================================
+2. 缺失值处理
+======================================================================
+原始缺失计数:
+total_assets           1
+current_assets         3
+current_liabilities    5
+interest_expense       5
+revenue_prev           7
+会计恒等式核对: 非缺失行 |资产-负债-权益|/资产 最大 1.10e-11
+revenue_prev 与上一年 revenue 核对: 1.000 一致 (n=157)
+用恒等式/上一年数据补上: total_assets 1 个, revenue_prev 3 个
+补完后仍缺失(留给 Pipeline 中位数填补):
+current_assets         3
+current_liabilities    5
+interest_expense       5
+revenue_prev           4
+
+======================================================================
+3. 特征
+======================================================================
+共 28 个特征: ['debt_ratio', 'current_ratio', 'cash_to_assets', 'roa', 'roe', 'net_margin', 'gross_margin', 'ocf_to_assets', 'interest_cover', 'receivable_to_rev', 'inventory_to_rev', 'rev_growth', 'profit_change', 'loss', 'loss_2yr', 'audit_opinion', 'pledge_ratio', 'log_assets', 'listing_age', 'log_employees', 'ind_交通运输', 'ind_信息技术', 'ind_制造业', 'ind_医药生物', 'ind_房地产', 'ind_批发零售', 'ind_消费服务', 'ind_能源化工']
+特征中仍有缺失的列(Pipeline 内中位数填补): ['current_ratio', 'interest_cover', 'rev_growth']
+
+======================================================================
+4. 切分方式
+======================================================================
+训练集: 2023-2024 年, 160 行, 风险 42 (0.263)
+测试集: 2025 年, 80 行, 风险 21 (0.263)
+类别不平衡处理: class_weight='balanced'(LR) / 'balanced_subsample'(RF); 不做过采样
+阈值: 在训练集内按公司分组 5 折得到样本外概率, 取 Youden J(TPR-FPR 最大)处的阈值; 同时也报告 0.5
+
+======================================================================
+5. 测试集(2025 年)评估
+======================================================================
+
+[LogisticRegression] 训练集分组 CV 样本外 AUC = 0.926, Youden 阈值 = 0.327
+[LogisticRegression] 测试集 AUC = 0.843 (bootstrap 95% 区间 0.738-0.926), PR-AUC = 0.700 (随机水平 = 0.263)
+
+[RandomForest] 训练集分组 CV 样本外 AUC = 0.877, Youden 阈值 = 0.368
+[RandomForest] 测试集 AUC = 0.886 (bootstrap 95% 区间 0.799-0.955), PR-AUC = 0.786 (随机水平 = 0.263)
+
+测试集分类指标(含朴素基线):
+             model     rule   thr   acc  bal_acc  precision  recall    f1  TN  FP  FN  TP
+LogisticRegression    阈值0.5 0.500 0.762    0.762      0.533   0.762 0.627  45  14   5  16
+LogisticRegression 阈值Youden 0.327 0.650    0.717      0.419   0.857 0.563  34  25   3  18
+      RandomForest    阈值0.5 0.500 0.825    0.774      0.667   0.667 0.667  52   7   7  14
+      RandomForest 阈值Youden 0.368 0.725    0.783      0.487   0.905 0.633  39  20   2  19
+          基线:全判无风险        -   NaN 0.738    0.500        NaN   0.000 0.000  59   0  21   0
+          基线:全判有风险        -   NaN 0.262    0.500      0.262   1.000 0.416   0  59   0  21
+
+参照: 只用 debt_ratio 当分数(不建模) AUC: 训练集 0.885, 测试集 0.851
+
+======================================================================
+6. 全部 240 行: 按公司分组的 5 折 x 5 次重复交叉验证 (同一公司不会同时在训练和验证里)
+======================================================================
+[LogisticRegression] AUC = 0.913 ± 0.032 (25 个验证折, 最小 0.860, 最大 0.971); PR-AUC = 0.813 ± 0.071 (随机水平 0.263)
+[RandomForest] AUC = 0.897 ± 0.042 (25 个验证折, 最小 0.789, 最大 0.954); PR-AUC = 0.792 ± 0.079 (随机水平 0.263)
+
+======================================================================
+7. 最重要的特征
+======================================================================
+
+(a) 随机森林 impurity 重要性, 训练集拟合, Top 10:
+debt_ratio           0.2776
+current_ratio        0.1862
+pledge_ratio         0.0817
+interest_cover       0.0675
+rev_growth           0.0574
+receivable_to_rev    0.0441
+roe                  0.0307
+gross_margin         0.0290
+profit_change        0.0285
+log_employees        0.0245
+
+(b) 随机森林 permutation 重要性(测试集, 打乱该特征后 AUC 下降多少), Top 10:
+                   AUC下降均值     标准差
+debt_ratio          0.1540  0.0579
+current_ratio       0.0355  0.0216
+pledge_ratio        0.0166  0.0174
+rev_growth          0.0129  0.0112
+interest_cover      0.0128  0.0095
+audit_opinion       0.0031  0.0035
+receivable_to_rev   0.0025  0.0095
+profit_change       0.0004  0.0054
+ind_批发零售            0.0000  0.0000
+ind_医药生物           -0.0002  0.0003
+
+(c) 随机森林 impurity 重要性, 25 次分组 CV 拟合的平均, Top 10:
+                    重要性均值     标准差
+debt_ratio         0.2831  0.0197
+current_ratio      0.1691  0.0201
+rev_growth         0.0832  0.0137
+pledge_ratio       0.0725  0.0116
+interest_cover     0.0683  0.0085
+roe                0.0363  0.0049
+receivable_to_rev  0.0353  0.0106
+profit_change      0.0264  0.0052
+gross_margin       0.0259  0.0059
+roa                0.0245  0.0039
+
+(d) 逻辑回归标准化系数(训练集拟合; 正=风险更高), 按绝对值 Top 10:
+debt_ratio        0.982
+pledge_ratio      0.587
+audit_opinion     0.559
+current_ratio    -0.546
+rev_growth       -0.395
+ind_制造业          -0.369
+interest_cover   -0.309
+loss             -0.245
+cash_to_assets   -0.240
+loss_2yr          0.215
+
+(e) 逻辑回归标准化系数, 25 次分组 CV 拟合的平均, 按|均值| Top 10:
+                    系数均值    标准差  符号一致比例
+debt_ratio         1.031  0.049     1.0
+current_ratio     -0.656  0.068     1.0
+pledge_ratio       0.536  0.051     1.0
+audit_opinion      0.516  0.077     1.0
+rev_growth        -0.515  0.062     1.0
+interest_cover    -0.315  0.034     1.0
+ocf_to_assets     -0.230  0.045     1.0
+roe                0.182  0.060     1.0
+receivable_to_rev  0.163  0.061     1.0
+cash_to_assets    -0.149  0.058     1.0
